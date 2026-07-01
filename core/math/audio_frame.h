@@ -54,7 +54,7 @@ struct AudioFrame {
 	float left = 0.0f;
 	float right = 0.0f;
 
-	_ALWAYS_INLINE_ const float &operator[](int p_idx) const {
+	constexpr float &operator[](int p_idx) {
 		// The pointer math below assumes that the two floats are placed back-to-back, like in an array.
 		// This is always true in practice, but technically not guaranteed. So we safety-check it here.
 		static_assert(offsetof(AudioFrame, left) == 0);
@@ -63,7 +63,7 @@ struct AudioFrame {
 		DEV_ASSERT((unsigned int)p_idx < 2);
 		return (&left)[p_idx];
 	}
-	_ALWAYS_INLINE_ float &operator[](int p_idx) {
+	constexpr const float &operator[](int p_idx) const {
 		DEV_ASSERT((unsigned int)p_idx < 2);
 		return (&left)[p_idx];
 	}
