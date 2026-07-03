@@ -415,34 +415,35 @@ GDScriptFunction *GDScriptByteCodeGenerator::write_end() {
 	return function;
 }
 
-void GDScriptByteCodeGenerator::start_expr_cond_buffer(bool success) {
-	expr_cond_buffer_restore_point[success].push_back(expr_cond_jumps[success].size());
+void GDScriptByteCodeGenerator::start_expr_cond_buffer(BranchType p_type) {
+	expr_cond_buffer_restore_point[p_type].push_back(expr_cond_jumps[p_type].size());
 }
 
-void GDScriptByteCodeGenerator::flush_expr_cond_buffer(bool success) {
-	int target = expr_cond_buffer_restore_point[success].back()->get();
+void GDScriptByteCodeGenerator::flush_expr_cond_buffer(BranchType p_type) {
+	int target = expr_cond_buffer_restore_point[p_type].back()->get();
 
-	while (expr_cond_jumps[success].size() > target) {
-		patch_jump(expr_cond_jumps[success].back()->get());
-		expr_cond_jumps[success].pop_back();
+	while (expr_cond_jumps[p_type].size() > target) {
+		patch_jump(expr_cond_jumps[p_type].back()->get());
+		expr_cond_jumps[p_type].pop_back();
 	}
-	expr_cond_buffer_restore_point[success].pop_back();
+	expr_cond_buffer_restore_point[p_type].pop_back();
 }
 
-void GDScriptByteCodeGenerator::write_expr_cond_jump_if(bool success, const Address &p_condition) {
-	if (success) {
+void GDScriptByteCodeGenerator::write_expr_cond_jump_if(BranchType p_type, const Address &p_condition) {
+	if (p_type == BranchType::TAKEN) {
 		append_opcode(GDScriptFunction::OPCODE_JUMP_IF);
 	} else {
+		// p_type == BranchType::NOT_TAKEN
 		append_opcode(GDScriptFunction::OPCODE_JUMP_IF_NOT);
 	}
 	append(p_condition);
-	expr_cond_jumps[success].push_back(opcodes.size());
+	expr_cond_jumps[p_type].push_back(opcodes.size());
 	append(0);
 }
 
-void GDScriptByteCodeGenerator::write_expr_cond_jump(bool success) {
+void GDScriptByteCodeGenerator::write_expr_cond_jump(BranchType p_type) {
 	append_opcode(GDScriptFunction::OPCODE_JUMP);
-	expr_cond_jumps[success].push_back(opcodes.size());
+	expr_cond_jumps[p_type].push_back(opcodes.size());
 	append(0);
 }
 
