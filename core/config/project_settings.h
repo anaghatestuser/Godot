@@ -171,6 +171,10 @@ public:
 	void store_global_class_list(const Array &p_classes);
 	String get_global_class_list_path() const;
 
+#ifndef DISABLE_DEPRECATED
+	void handle_editor_setting_compat(const String &p_original_setting, const String &p_new_setting);
+#endif
+
 	bool has_setting(const String &p_var) const;
 	String localize_path(const String &p_path) const;
 	String globalize_path(const String &p_path) const;
