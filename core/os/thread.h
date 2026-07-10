@@ -107,14 +107,15 @@ private:
 
 	ID id = UNASSIGNED_ID;
 
+	static inline SafeFlag is_main_thread_assigned;
 	static SafeNumeric<uint64_t> id_counter;
 	static thread_local ID caller_id;
 	THREADING_NAMESPACE::thread thread;
 
 	static void callback(ID p_caller_id, const Settings &p_settings, Thread::Callback p_callback, void *p_userdata);
 
-	static void make_main_thread() { caller_id = MAIN_ID; }
-	static void release_main_thread() { caller_id = id_counter.increment(); }
+	static bool make_main_thread();
+	static bool release_main_thread();
 
 public:
 	static void _set_platform_functions(const PlatformFunctions &p_functions);
@@ -182,8 +183,8 @@ private:
 
 	static PlatformFunctions platform_functions;
 
-	static void make_main_thread() {}
-	static void release_main_thread() {}
+	static bool make_main_thread() { return true; }
+	static bool release_main_thread() { return true; }
 
 public:
 	static void _set_platform_functions(const PlatformFunctions &p_functions);

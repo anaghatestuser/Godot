@@ -76,13 +76,14 @@ private:
 	ID id = UNASSIGNED_ID;
 	pthread_t pthread;
 
+	static inline SafeFlag is_main_thread_assigned;
 	static SafeNumeric<uint64_t> id_counter;
 	static thread_local ID caller_id;
 
 	static void *thread_callback(void *p_data);
 
-	static void make_main_thread() { caller_id = MAIN_ID; }
-	static void release_main_thread() { caller_id = id_counter.increment(); }
+	static bool make_main_thread();
+	static bool release_main_thread();
 
 public:
 	_FORCE_INLINE_ static void yield() { pthread_yield_np(); }
