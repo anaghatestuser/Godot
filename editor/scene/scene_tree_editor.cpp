@@ -2259,8 +2259,8 @@ void SceneTreeEditor::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("script_dropped", PropertyInfo(Variant::STRING, "file"), PropertyInfo(Variant::NODE_PATH, "to_path")));
 	ADD_SIGNAL(MethodInfo("rmb_pressed", PropertyInfo(Variant::VECTOR2, "position")));
 
-	ADD_SIGNAL(MethodInfo("open", PropertyInfo(Variant::NODE_PATH, "path")));
-	ADD_SIGNAL(MethodInfo("open_script", PropertyInfo(Variant::OBJECT, "script")));
+	ADD_SIGNAL(MethodInfo("open", PropertyInfo(Variant::STRING, "path")));
+	ADD_SIGNAL(MethodInfo("open_script", PropertyInfo("script")));
 }
 
 SceneTreeEditor::SceneTreeEditor(bool p_label, bool p_can_rename, bool p_can_open_instance) :
