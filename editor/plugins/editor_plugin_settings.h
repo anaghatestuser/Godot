@@ -43,6 +43,7 @@ class EditorPluginSettings : public VBoxContainer {
 	};
 
 	enum {
+		COLUMN_WARNING,
 		COLUMN_STATUS,
 		COLUMN_NAME,
 		COLUMN_VERSION,
@@ -53,10 +54,14 @@ class EditorPluginSettings : public VBoxContainer {
 
 	PluginConfigDialog *plugin_config_dialog = nullptr;
 	TextureRect *recovery_mode_icon = nullptr;
+	Label *installed_plugins_label = nullptr;
 	Tree *plugin_list = nullptr;
 	bool updating = false;
 
+	bool is_editor_plugins;
+
 	void _plugin_activity_changed();
+	void _update_plugin_enabled(Object *p_item);
 	void _create_clicked();
 	void _cell_button_pressed(Object *p_item, int p_column, int p_id, MouseButton p_button);
 
@@ -68,5 +73,5 @@ protected:
 public:
 	void update_plugins();
 
-	EditorPluginSettings();
+	EditorPluginSettings(bool p_editor_plugins);
 };
