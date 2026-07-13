@@ -34,6 +34,7 @@
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #include "editor/editor_node.h"
+#include "editor/script/find_in_files.h"
 #include "editor/script/script_editor_navigation_marker.h"
 #include "editor/script/script_editor_plugin.h"
 #include "editor/script/syntax_highlighters.h"
@@ -265,7 +266,7 @@ TextEditorBase::EditMenus::EditMenus() {
 	search_menu->get_popup()->add_shortcut(ED_GET_SHORTCUT("script_text_editor/replace"), SEARCH_REPLACE);
 	search_menu->get_popup()->add_separator();
 	search_menu->get_popup()->add_shortcut(ED_GET_SHORTCUT("editor/find_in_files"), SEARCH_IN_FILES);
-	search_menu->get_popup()->add_shortcut(ED_GET_SHORTCUT("script_text_editor/replace_in_files"), REPLACE_IN_FILES);
+	search_menu->get_popup()->add_shortcut(ED_GET_SHORTCUT("editor/replace_in_files"), REPLACE_IN_FILES);
 	search_menu->get_popup()->connect(SceneStringName(id_pressed), callable_mp(this, &EditMenus::_edit_option));
 
 	goto_menu = memnew(MenuButton);
@@ -478,16 +479,10 @@ bool TextEditorBase::_edit_option(int p_op) {
 		case SEARCH_REPLACE: {
 			code_editor->get_find_replace_bar()->popup_replace();
 		} break;
-		case SEARCH_IN_FILES: {
-			String selected_text = tx->get_selected_text();
-
-			// Yep, because it doesn't make sense to instance this dialog for every single script open...
-			// So this will be delegated to the ScriptEditor.
-			emit_signal(SNAME("search_in_files_requested"), selected_text);
-		} break;
+		case SEARCH_IN_FILES:
 		case REPLACE_IN_FILES: {
 			String selected_text = tx->get_selected_text();
-			emit_signal(SNAME("replace_in_files_requested"), selected_text);
+			FindInFiles::get_singleton()->open_dock(selected_text, p_op == REPLACE_IN_FILES);
 		} break;
 		case SEARCH_GOTO_LINE: {
 			goto_line_popup->popup_find_line(code_editor);
