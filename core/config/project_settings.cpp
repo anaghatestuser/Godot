@@ -645,6 +645,8 @@ void ProjectSettings::_convert_to_last_version(int p_from_version) {
 			set_setting("application/boot_splash/fullsize", Variant());
 		}
 	}
+	// Automatically adds overrides for project settings that were changed to editor settings.
+	handle_editor_setting_compat("editor/script/search_in_file_extensions", "text_editor/behavior/general/search_in_file_extensions");
 #endif // DISABLE_DEPRECATED
 }
 
@@ -1469,6 +1471,16 @@ TypedArray<Dictionary> ProjectSettings::get_global_class_list() {
 String ProjectSettings::get_global_class_list_path() const {
 	return get_project_data_path().path_join("global_script_class_cache.cfg");
 }
+
+#ifndef DISABLE_DEPRECATED
+void ProjectSettings::handle_editor_setting_compat(const String &p_original_setting, const String &p_new_setting) {
+	ProjectSettings *ps = ProjectSettings::get_singleton();
+	if (ps->has_setting(p_original_setting)) {
+		ps->set_editor_setting_override(p_new_setting, ps->get_setting(p_original_setting));
+		ps->set_setting(p_original_setting, Variant());
+	}
+}
+#endif
 
 void ProjectSettings::store_global_class_list(const Array &p_classes) {
 	Ref<ConfigFile> cf;
