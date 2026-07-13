@@ -88,6 +88,22 @@ void Thread::wait_to_finish() {
 	id = UNASSIGNED_ID;
 }
 
+bool Thread::make_main_thread() {
+	if (caller_id == MAIN_ID) {
+		return true; // We're already the main thread
+	}
+	ERR_FAIL_COND_V_MSG(!is_main_thread_assigned.set_if_clear(), false, "A second thread attempted to become the main thread.");
+	caller_id = MAIN_ID;
+	return true;
+}
+
+bool Thread::release_main_thread() {
+	ERR_FAIL_COND_V_MSG(caller_id != MAIN_ID, false, "Trying to release main thread from a thread that isn't main.");
+	CRASH_COND(!is_main_thread_assigned.clear_if_set());
+	caller_id = id_counter.increment();
+	return true;
+}
+
 Error Thread::set_name(const String &p_name) {
 	if (platform_functions.set_name) {
 		return platform_functions.set_name(p_name);
