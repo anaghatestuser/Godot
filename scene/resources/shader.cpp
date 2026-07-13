@@ -42,11 +42,6 @@
 
 #ifdef TOOLS_ENABLED
 #include "editor/doc/editor_help.h"
-
-#include "modules/modules_enabled.gen.h" // For regex.
-#ifdef MODULE_REGEX_ENABLED
-#include "modules/regex/regex.h"
-#endif
 #endif
 
 Shader::Mode Shader::get_mode() const {
@@ -166,6 +161,8 @@ void Shader::get_shader_uniform_list(List<PropertyInfo> *p_params, bool p_get_gr
 		class_doc.is_script_doc = true;
 		class_doc.inherits = "Shader";
 	}
+#define GETCHAR(m_idx) (((char_idx + m_idx) < code.length()) ? code[char_idx + m_idx] : char32_t(0))
+	int char_idx = 0;
 #endif
 
 	for (PropertyInfo &pi : local) {
@@ -187,15 +184,62 @@ void Shader::get_shader_uniform_list(List<PropertyInfo> *p_params, bool p_get_gr
 			if (generate_doc) {
 				DocData::PropertyDoc prop_doc;
 				prop_doc.name = "shader_parameter/" + pi.name;
-				const RegEx pattern("/\\*\\*\\s([^*]|[\\r\\n]|(\\*+([^*/]|[\\r\\n])))*\\*+/\\s*uniform\\s+\\w+\\s+" + pi.name + "(?=[\\s:;=])");
-				Ref<RegExMatch> pattern_ref = pattern.search(code);
-				if (pattern_ref.is_valid()) {
-					RegExMatch *match = pattern_ref.ptr();
-					const RegEx pattern_tip("\\/\\*\\*([\\s\\S]*?)\\*/");
-					Ref<RegExMatch> pattern_tip_ref = pattern_tip.search(match->get_string(0));
-					RegExMatch *match_tip = pattern_tip_ref.ptr();
-					const RegEx pattern_stripped("\\n\\s*\\*\\s*");
-					prop_doc.description = pattern_stripped.sub(match_tip->get_string(1), "\n", true);
+				Vector<char32_t> comment_chars;
+				String comment;
+				while (comment.is_empty() && char_idx < code.size()) {
+					char_idx++;
+					switch (GETCHAR(-1)) {
+						case '/': {
+							// multiline doc comment
+							if (GETCHAR(0) == '*' && GETCHAR(1) == '*') {
+								char_idx += 2;
+
+								while (true) {
+									// EOF
+									if (GETCHAR(0) == 0) {
+										break;
+									}
+									// End of comment
+									if (GETCHAR(0) == '*' && GETCHAR(1) == '/') {
+										char_idx += 2;
+										break;
+									}
+
+									comment_chars.append(GETCHAR(0));
+									char_idx++;
+								}
+							}
+
+							continue; //a comment, continue to next token
+						} break;
+						default: {
+							// Excludes number prefixes
+							if (is_ascii_alphabet_char(GETCHAR(-1)) || GETCHAR(-1) == '_') {
+								// parse identifier
+								String str;
+
+								while (is_ascii_identifier_char(GETCHAR(-1))) {
+									str += char32_t(GETCHAR(-1));
+									char_idx++;
+								}
+
+								if (StringName(str) == pi.name) {
+									comment.resize_uninitialized(comment_chars.size());
+									char32_t *ret_ptrw = comment.ptrw();
+									for (char32_t &chr : comment_chars) {
+										memcpy(ret_ptrw, &chr, sizeof(char32_t));
+										ret_ptrw += 1;
+									}
+									*ret_ptrw = 0;
+									break;
+								}
+							}
+						} break;
+					}
+				}
+				comment = comment.strip_edges();
+				if (!comment.is_empty()) {
+					prop_doc.description = comment;
 
 					pi.class_name = class_doc.name;
 					class_doc.properties.push_back(prop_doc);
