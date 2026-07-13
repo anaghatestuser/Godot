@@ -453,8 +453,9 @@ void ProjectManager::_project_list_menu_option(int p_option) {
 	}
 }
 
-void ProjectManager::_show_error(const String &p_message, const Size2 &p_min_size) {
+void ProjectManager::_show_error(const String &p_message, const Size2 &p_min_size, bool p_autowrap) {
 	error_dialog->set_text(p_message);
+	error_dialog->set_autowrap(p_autowrap);
 	error_dialog->popup_centered(p_min_size);
 }
 
