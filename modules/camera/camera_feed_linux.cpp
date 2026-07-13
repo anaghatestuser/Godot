@@ -151,7 +151,7 @@ bool CameraFeedLinux::_request_buffers() {
 
 		if (buffers[i].start == MAP_FAILED) {
 			for (unsigned int b = 0; b < i; b++) {
-				_unmap_buffers(i);
+				_unmap_buffers(b);
 			}
 			delete[] buffers;
 			ERR_FAIL_V_MSG(false, "Mapping buffers failed.");
