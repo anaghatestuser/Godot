@@ -120,6 +120,7 @@ String Resource::get_path() const {
 }
 
 void Resource::set_path_cache(const String &p_path) {
+	ERR_FAIL_COND_MSG(p_path.is_empty(), "Invalid path");
 	path_cache = p_path;
 	GDVIRTUAL_CALL(_set_path_cache, p_path);
 }
