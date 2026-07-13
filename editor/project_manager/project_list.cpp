@@ -663,8 +663,10 @@ void ProjectList::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_TRANSLATION_CHANGED: {
 			if (is_ready()) {
-				// FIXME: Technically this only needs to update some dynamic texts, not the whole list.
-				update_project_list();
+				for (const Item &item : _projects) {
+					_update_project_control_translation(item);
+				}
+				update_dock_menu();
 			}
 		} break;
 
@@ -1241,6 +1243,17 @@ void ProjectList::_create_project_item_control(int p_index) {
 
 	project_list_vbox->add_child(hb);
 	item.control = hb;
+}
+
+void ProjectList::_update_project_control_translation(const Item &item) {
+	ProjectListItemControl *control = item.control;
+
+	if (item.missing) {
+		control->set_project_title(TTR("Missing Project"));
+		control->set_last_edited_info(item.get_last_edited_string());
+	}
+
+	control->set_unsupported_features(item.unsupported_features.duplicate());
 }
 
 void ProjectList::_toggle_project(int p_index) {
